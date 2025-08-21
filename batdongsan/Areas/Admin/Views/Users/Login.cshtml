@@ -1,0 +1,52 @@
+﻿@model  batdongsan.Areas.Admin.Model.LoginModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutFullScreen.cshtml";
+}
+
+
+<div class="container-fluid">
+    <div class="animated fadeIn">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card-group">
+                    <div class="card p-4">
+                        <form asp-route="@Url.Action("Login","Admin/Users")">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <div class="card-body">
+                                <h1>Đăng nhập</h1>
+                                <p class="text-muted">Đăng nhập đến tài khoản</p>
+                                <div class="input-group mb-3">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">
+                                            <i class="icon-user"></i>
+                                        </span>
+                                    </div>
+                                    <input asp-for="UserName" class="form-control" type="text" placeholder="Tài khoản">
+                                </div>
+                                <p class="text-muted"><span asp-validation-for="UserName" class="text-danger"></span></p>
+                                <div class="input-group mb-4">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">
+                                            <i class="icon-lock"></i>
+                                        </span>
+                                    </div>
+                                    <input asp-for="Password" class="form-control" type="password" placeholder="Mật khẩu">
+                                </div>
+                                <p class="text-muted"><span asp-validation-for="Password" class="text-danger"></span></p>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <button class="btn btn-primary px-4" type="submit">Đang nhập</button>
+                                    </div>
+                                    <div class="col-6 text-right">
+                                        <button class="btn btn-link px-0" type="button">Quên mật khẩu?</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

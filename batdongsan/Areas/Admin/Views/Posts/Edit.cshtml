@@ -1,0 +1,481 @@
+﻿@model batdongsan.ViewModel.PostRegistration
+
+@{
+    ViewData["Title"] = "Edit";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+<link href="~/admin/lib/carousel/owl.carousel.min.css" rel="stylesheet" />
+<link href="~/admin/lib/carousel/owl.theme.green.min.css" rel="stylesheet" />
+<nav aria-label="breadcrumb" role="navigation">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item active" aria-current="page">Sửa bài viết</li>
+    </ol>
+</nav>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    Thông tin cơ bản
+                </div>
+                <div class="card-body">
+                    <form class="form-horizontal row" asp-route="Admin/Posts/Create">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        @Html.HiddenFor(x => x.Status)
+                        <div class="form-group col-md-12">
+                            <label asp-for="Title" class="control-label"></label>
+                            <input asp-for="Title" class="form-control" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="CategoryId" class="control-label"></label>
+                            <select asp-for="CategoryId" class="form-control" asp-items="ViewBag.CategoryId"></select>
+                        </div>
+
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="Price" class="control-label"></label>
+                            <input asp-for="Price" class="form-control" />
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="Length" class="control-label"></label>
+                            <input asp-for="Length" class="form-control" />
+                            <span asp-validation-for="Length" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="With" class="control-label"></label>
+                            <input asp-for="With" class="form-control" />
+                            <span asp-validation-for="With" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="Rooms" class="control-label"></label>
+                            <input asp-for="Rooms" class="form-control" />
+                            <span asp-validation-for="Rooms" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="Toilets" class="control-label"></label>
+                            <input asp-for="Toilets" class="form-control" />
+                            <span asp-validation-for="Toilets" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="Floors" class="control-label"></label>
+                            <input asp-for="Floors" class="form-control" />
+                            <span asp-validation-for="Floors" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="ProvincialId" class="control-label"></label>
+                            <select asp-for="ProvincialId" class="form-control"></select>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="DistrictId" class="control-label"></label>
+                            <select asp-for="DistrictId" class="form-control"></select>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="WardId" class="control-label"></label>
+                            <select asp-for="WardId" class="form-control"></select>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="AdressDetail" class="control-label"></label>
+                            <input asp-for="AdressDetail" class="form-control" />
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="UploadTime" class="control-label"></label>
+                            <input asp-for="UploadTime" class="form-control" />
+                            <span asp-validation-for="UploadTime" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="DirectionType" class="control-label"></label>
+                            <select asp-for="DirectionType" class="form-control" asp-items="ViewBag.DirectionType"></select>
+                            <span asp-validation-for="DirectionType" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label asp-for="Contract" class="control-label"></label>
+                            <select asp-for="Contract" class="form-control" asp-items="ViewBag.ContractType"></select>
+                            <span asp-validation-for="Contract" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-12">
+                            <label asp-for="Description" class="control-label"></label>
+                            <textarea rows="3" asp-for="Description" class="form-control"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    Upload ảnh
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <form enctype="multipart/form-data" id="UploadFile">
+                                @Html.AntiForgeryToken()
+                                <div class="form-group" hidden>
+                                    <input type="file" name="files" multiple class="form-control selectImage" id="images" />
+                                </div>
+                                <div class="ml-2 form-group">
+                                    <input onclick="openFile()" name="submit" value="Upload file" class="btn btn-primary" />
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-2">
+                            <button onclick="deleteImages()" class="btn btn-pill btn-block btn-primary" type="button">Xóa ảnh</button>
+                        </div>
+                        <div class="col-md-6">
+                            <select id="listImage" class="form-control"></select>
+                        </div>
+                    </div>
+                    <hr />
+                    <div id="demo">
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    Các thuộc tính khác của bất động sản
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            <label class="control-label">Loại thuộc tính</label>
+                            <select asp-items="ViewBag.PropertyId" id="PropretyId" class="form-control"></select>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label class="control-label">Giá trị</label>
+                            <input id="ValueProprety" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label class="control-label">Ghi chú</label>
+                            <input id="NodeProprety" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-12">
+                            <button type="button" onclick="productsAdd()" class="btn btn-primary">Tạo thuộc tính</button>
+                        </div>
+                    </div>
+                    <table id="productTable" class="table table-responsive-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th width="10%">Tên</th>
+                                <th width="30%">Giá trị</th>
+                                <th>Ghi chú</th>
+                                <th width="10%">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="card-footer">
+                <button class="btn btn-sm btn-primary" onclick="EditPost()" type="submit">
+                    <i class="fa fa-dot-circle-o"></i> Lưu
+                </button>
+                <a href="/Admin/Posts/Index" class="btn btn-sm btn-danger" type="reset">
+                    <i class="fa fa-ban"></i> Trở lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/admin/lib/carousel/owl.carousel.min.js"></script>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+<script type="text/javascript">
+    var ImageIds = [];
+    var ObjectProprety = [];
+    var imagesRep = [];
+    var dataImage = [];
+    $(document).ready(function () {
+        var imagesData = @Html.Raw(Json.Serialize(@Model.Images));
+        var dataProprety = @Html.Raw(Json.Serialize(@Model.DataProprety));
+        // Adress
+        $("#ProvincialId").change(function () {
+            var id = $(this).val();
+            getParnet(id, false);
+            $("#DistrictId option").remove();
+            $("#WardId option").remove();
+        });
+        $("#DistrictId").change(function () {
+            $("#WardId option[value='X']").remove();
+            var id = $(this).val();
+            getParnet(id, true);
+        });
+        $(".selectImage").change(function () {
+            var totalfiles = $('#images').prop('files').length;
+            var lstfile = $('#images').prop('files')
+            if (totalfiles > 0) {
+                for (var i = 0; i < totalfiles; i++) {
+                    if (lstfile[i].name.match(/.(jpg|jpeg|png|gif|txt)$/i)) {
+                        var nameFile = lstfile[i];
+                        dataImage[i] = nameFile;
+                    }
+                }
+            }
+            if (dataImage != null) {
+                uploadFile(dataImage)
+            }
+        });
+        if (imagesData != null) {
+            LoadImage(imagesData, true);
+        }
+        loadDataProprety(dataProprety);
+        getEditAdress();
+    })
+
+   // adress
+    function getEditAdress() {
+        $.ajax({
+            type: 'GET',
+            url: '@Url.Action("GetProvincial", "Territories")',
+            success: function (data) {
+                data.forEach((adress) => {
+                    if (adress.territoriesID === @Model.ProvincialId)
+                        var o = new Option(adress.slug, adress.territoriesID, true);
+                    var o = new Option(adress.slug, adress.territoriesID);
+                    $("#ProvincialId").append(o);
+                });
+                $("#ProvincialId option[value='@Html.Raw(Model.ProvincialId)']").attr('selected', 'selected');
+                getById(@Model.DistrictId, false);
+                getById(@Model.WardId, true);
+            }
+        })
+    }
+
+     function getProvincial() {
+        $.ajax({
+            type: 'GET',
+            url: '@Url.Action("GetProvincial", "Territories")',
+            success: function (data) {
+                data.forEach((adress) => {
+                    var o = new Option(adress.slug, adress.territoriesID);
+                    if (adress.territoriesID === @Html.Raw(Model.ProvincialId))
+                        var o = new Option(adress.slug, adress.territoriesID,true);
+                    $("#ProvincialId").append(o);
+                })
+            }
+        })
+    }
+    function getById(Id, IsWard) {
+        $.ajax({
+            type: 'GET',
+            url: '@Url.Action("GetById", "Territories")' + "?id=" + Id,
+            success: function (data) {
+                if (IsWard) {
+                    var o = new Option(data.slug, data.territoriesID);
+                    $("#WardId").append(o);
+                }
+                else {
+                    var o = new Option(data.slug, data.territoriesID);
+                    $("#DistrictId").append(o);
+                }
+
+            }
+        })
+    }
+    function getParnet(Id, IsWard) {
+        $.ajax({
+            type: 'GET',
+            url: '@Url.Action("GetParnet", "Territories")' + "?idParnet=" + Id,
+            success: function (data) {
+                data.forEach((adress) => {
+                    if (IsWard) {
+                        var o = new Option(adress.slug, adress.territoriesID);
+                        $("#WardId").append(o);
+                    }
+                    else {
+                        var o = new Option(adress.slug, adress.territoriesID);
+                        $("#DistrictId").append(o);
+                    }
+
+                })
+            }
+        })
+    }
+    // end adress
+
+    //Image UpLoad
+    function openFile() {
+        $('#images').click();
+    }
+    var uploadFile = function (data) {
+        var form_data = new FormData();
+        data.forEach((image) => {
+            form_data.append('file', image)
+        });
+        $.ajax({
+            type: 'POST',
+            url: "@Url.Action("UploadFileByForm", "Upload")",
+            data: form_data,
+            contentType: false,
+            dataType: 'json',
+            processData: false,
+            cache: false,
+            success: function (data) {
+                LoadImage(data, false);
+                imagesRep = data;
+            }
+        });
+    }
+    function deleteImages() {
+        var Id = $("#listImage").find(":selected").val();
+        imagesRep.splice(imagesRep.findIndex(v => v.imageId == Id), 1);
+        LoadImage(imagesRep, true);
+    }
+    function LoadImage(data, isLoad) {
+        if (isLoad) {
+            $("#testing").remove();
+            $("#listImage").find("option").remove();
+            $('#demo').html('<div id="testing" class="owl-carousel"></div>');
+            for (var i = 0; i < data.length; i++) {
+                ImageIds.push(data[i].imageId)
+                $(".owl-carousel").append('<div class="item"><img src="/Upload/Posts/' + data[i].name + '"/><p>' + data[i].imageId + '</p></div>');
+                var o = new Option(data[i].imageId, data[i].imageId);
+                $("#listImage").append(o);
+            };
+            $("#testing").owlCarousel({
+                items: 8,
+                navigation: true
+            });
+        }
+        else {
+            $('#demo').html('<div id="testing" class="owl-carousel"></div>');
+            for (var i = 0; i < data.length; i++) {
+                ImageIds.push(data[i].imageId)
+                $(".owl-carousel").append('<div class="item"><img src="' + data[i].url +'"/><p>' + data[i].imageId + '</p></div>');
+                var o = new Option(data[i].imageId, data[i].imageId);
+                $("#listImage").append(o);
+            };
+            $("#testing").owlCarousel({
+                items: 8,
+                navigation: true
+            });
+        }
+        imagesRep = data;
+    }
+    //Image UpLoad end
+
+    //Table data
+    function loadDataProprety(data) {
+        console.log(data)
+        if (data != null) {
+            $("#productTable tbody").find("tr").remove();
+            for (var i = 0; i < data.length; i++) {
+                addTrBody(data[i].property.name, data[i].value, data[i].note, data[i].propertyId)
+            }
+        }
+        else {
+            data = []
+
+        }
+    }
+    function formClear() {
+        $("#NodeProprety").val("");
+        $("#ValueProprety").val("");
+    }
+    function productDelete(id, ctl) {
+        $(ctl).parents("tr").remove();
+        ObjectProprety.splice(ObjectProprety.findIndex(v => v.PropretyId === id), 1);
+        console.log(ObjectProprety);
+    }
+    function productsAdd() {
+        var note = $("#NodeProprety").val();
+        var valuepr = $("#ValueProprety").val();
+        var Id = $("#PropretyId").val();
+        var name = $("#PropretyId").find('option:selected').text();
+        var checkProprety = null;
+        if (ObjectProprety != null) {
+            checkProprety = ObjectProprety.find(x => x.PropertyId === Id);
+        }
+
+        if (checkProprety != null)
+            showMessage("Thuộc tính này đã có!", "warn")
+        else {
+            if (valuepr != "") {
+                addTrBody(name, valuepr, note, Id);
+            }
+            else {
+                showMessage("Nhập giá trị cho thuộc tính!", "warn")
+            }
+        }
+    }
+    function addTrBody(name, valuepr, note, Id) {
+        $("#productTable tbody").append("<tr>" +
+            '"<td>' + name + '</td>"' +
+            '"<td>' + valuepr + '</td>"' +
+            '"<td>' + note + '</td>"' +
+            "<td>" +
+            "<button type='button' onclick='productDelete(" + Id + ",this);' class='btn btn-default'>" +
+            "Xóa thuộc tính" +
+            "</button>" +
+            "</td>" +
+            "</tr>");
+        var propretyObject = {
+            PropertyId: Id,
+            Value: valuepr,
+            Note: note,
+            Name: name
+        }
+        ObjectProprety.push(propretyObject);
+        showMessage("Thêm thuộc tính thành công!", "success")
+        formClear();
+    }
+    //end table
+
+    //Edit ajax
+    function EditPost() {
+        var data = {
+            postId: @Model.PostId,
+            title: $("#Title").val(),
+            description: $("#Description").val(),
+            price: $("#Price").val(),
+            length: $("#Length").val(),
+            with: $("#With").val(),
+            rooms: $("#rooms").val(),
+            toilets: $("#Toilets").val(),
+            floors: $("#Floors").val(),
+            note: $("#Note").val(),
+            categoryId: $("#CategoryId").val(),
+            uploadTime: $("#UploadTime").val(),
+            status: $("#Status").val(),
+            ProvincialId: $("#ProvincialId").val(),
+            adressDetail: $("#AdressDetail").val(),
+            wardId: $("#WardId").val(),
+            directionType: $("#DirectionType").val(),
+            contract: $("#Contract").val(),
+            districtId: $("#DistrictId").val(),
+            images: imagesRep,
+            dataProprety: ObjectProprety
+        };
+        console.log(data)
+        $.ajax({
+            type: 'POST',
+            url: "/Admin/Posts/Edit" + "?id=" + @Model.PostId,
+            data: data,
+            contentType: "application/x-www-form-urlencoded",
+            cache: false,
+            success: function (data) {
+                var lengthmessage = data.messageError.length
+                for (var i = 0; i < lengthmessage; i++) {
+                    showMessage(data.messageError[i], data.code)
+                }
+                if (data.code === "success") {
+                    window.history.back();
+                }
+            }
+        });
+    }
+    //end ajax
+</script>

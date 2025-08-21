@@ -1,0 +1,204 @@
+﻿@model batdongsan.ViewModel.ViewDetailPost
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<string> imagesAds = ViewData["AdsImages"] as List<string>;
+    var postRef = ViewData["PostRef"] as List<batdongsan.ViewModel.ViewCardPost>;
+}
+
+<style>
+    .carousel-indicators {
+        list-style: none;
+        bottom: -6rem;
+        margin: 0;
+        justify-content: left;
+    }
+
+        .carousel-indicators li, .carousel-indicators li.active {
+            width: 114px !important;
+            height: 80px !important;
+            position: relative;
+            border: 3px solid #ffff !important;
+            margin: 0px 5px;
+        }
+
+        .carousel-indicators img {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+</style>
+
+<div class="row">
+    <div class="col-lg-9 col-12">
+        <div class="" style="height:38rem">
+            <div id="carouselPost" class="carousel slide" data-bs-ride="carousel" style="height:30rem;">
+                <ol class="carousel-indicators">
+                    @for (int i = 0; i < Model.Images.Count; i++)
+                    {
+                        <li data-bs-target="#carouselPost" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")"><img src="@(Model.Images[0].Url)" alt="@Model.Images[0].Note"></li>
+                    }
+                </ol>
+
+                <div class="carousel-inner">
+                    @for (int i = 0; i < Model.Images.Count; i++)
+                    {
+                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                            <img src="@(Model.Images[0].Url)" style="object-fit:cover;width:100%;height:30rem" class="d-block w-100" alt="@Model.Images[0].Note">
+                        </div>
+                    }
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#carouselPost" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carouselPost" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-12 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <p class="text-muted">Liên hệ người bán:</p>
+                <a class="link" href="#"><h5>@Model.User?.Name</h5></a>
+                <p>Số điện thoại: @Model.User?.Phone</p>
+            </div>
+        </div>
+        <div class="mt-3  d-none d-sm-block">
+            @if (imagesAds != null)
+            {
+                @foreach (var item in imagesAds)
+                {
+                    <img src="@item" style="width: 100%;height: 26rem;object-fit: cover;">
+
+                }
+            }
+        </div>
+    </div>
+    <div class="col-lg-9 col-12">
+        <div>
+            <h4>@Model.Title</h4>
+            <p>@Model.AddressDetail</p>
+        </div>
+        <hr class="my-4" />
+        <div class="row text-center">
+            <div class="col-lg-3 col-4">
+                <div class="text-secondary">Mức giá:</div>
+                <h5>@Model.Price</h5>
+            </div>
+            <div class="col-lg-3 col-4">
+                <div class="text-secondary">Diện tích:</div>
+                <h5>@Model.Area m²</h5>
+            </div>
+            @if (@Model.Rooms != 0)
+            {
+                <div class="col-lg-3 col-4">
+                    <div class="text-secondary">Số phòng:</div>
+                    <h5>@Model.Rooms PN</h5>
+                </div>
+            }
+
+            @if (@Model.Floors != 0)
+            {
+                <div class="col-lg-3 col-4">
+                    <div class="text-secondary">Số tầng:</div>
+                    <h5>@Model.Floors T</h5>
+                </div>
+            }
+            else
+            {
+                if (Model.Toilets != 0)
+                {
+                    <div class="col-lg-3 col-4">
+                        <div class="text-secondary">Số nhà vệ sinh:</div>
+                        <h5>@Model.Toilets T</h5>
+                    </div>
+                }
+            }
+        </div>
+
+        <hr class="my-4" />
+        <div>
+            <h5 class="mb-4">Thông tin mô tả</h5>
+            <p>@Model.Description</p>
+        </div>
+        @if (Model.Properties.Count > 0)
+        {
+            <hr class="my-4" />
+            <div>
+                <h5 class="mb-4">Đặc điểm bất động sản</h5>
+                <table class="table table-borderless">
+                    <tbody>
+                        @foreach (PostProperty property in Model.Properties)
+                        {
+                            <tr>
+                                <th scope="row">@property.Property?.Name</th>
+                                <td>@property.Value</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (Model.HashtagPost.Count > 0)
+        {
+            <hr class="my-4" />
+            <div>
+                <h5 class="mb-4">Tìm kiếm theo từ khóa</h5>
+                @foreach (HashtagPost hashtagPost in Model.HashtagPost)
+                {
+                    <a href="#" class="badge badge-light p-2 mr-3"><span style="font-size:16px">@hashtagPost.Hashtag?.Title</span></a>
+                }
+            </div>
+        }
+        <hr class="my-4" />
+        <div class="row text-center">
+            <div class="col-lg-3 col-3">
+                <p class="text-secondary">Ngày đăng:</p>
+                <p>@string.Format("{0:dd/MM/yyyy}", Model.UploadTime)</p>
+            </div>
+            <div class="col-lg-3 col-3">
+                <p class="text-secondary">Ngày hết hạn:</p>
+                <p>@string.Format("{0:dd/MM/yyyy}", Model.ExpireTime)</p>
+            </div>
+            <div class="col-lg-3 col-3">
+                <p class="text-secondary">Loại tin:</p>
+                <p><a href="~/Posts/Category/@Model.Category?.CategoryId">@Model.Category.Title</a></p>
+            </div>
+            <div class="col-lg-3 col-3">
+                <p class="text-secondary">Mã tin:</p>
+                <p>@Model.PostId</p>
+            </div>
+        </div>
+        .
+
+        @if (postRef.Count > 0)
+        {
+            <hr class="my-4" />
+            <div class="mb-4">
+                <h5 class="mb-4">Bất động sản cùng khu vực</h5>
+
+                <div class="row">
+                    @foreach (var post in postRef)
+                    {
+                        <div class="col-lg-4 col-12 mb-3">
+                            <a href="~/Posts/Details/@post.PostId" class="link">
+                                <img src="@(post.Image)" style="width: 100%;height: 152px;object-fit: cover;" />
+                                <h6 class="mb-0 ellipsis">@post.Title</h6>
+                                <div>@post.Price<span style="margin: 0 10px;font-weight: 900;">·</span>@post.Area m²</div>
+                                <div>@post.Address</div>
+                                <div><small>@post.UploadTime.ToString("dd/MM/yyyy")</small></div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

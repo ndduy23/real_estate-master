@@ -1,0 +1,117 @@
+﻿@model Services.FilterModel.FilterProprety
+@{
+    ViewData["Title"] = "Danh mục thuộc tính bất động sản";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    MessageModel message = (TempData["MessageModel"] != null) ? JsonConvert.DeserializeObject<MessageModel>(TempData["MessageModel"] as string) : null;
+
+}
+@if (message != null)
+{
+    <script type="text/javascript">
+        $(document).ready(function () {
+            showMessage('@(Html.Raw(message.Message))', '@message.Code');
+        });
+    </script>
+}
+<div class="container-fluid">
+    <div class="animated fadeIn">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i> Danh Mục Thuộc Tính Của Bất Động Sản
+                        <a href="/Admin/Property/Create" class="btn  btn-ghost-primary active pull-right">Thêm mới</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="rows">
+                            <div class="col-md-12">
+                                <form class="form-horizontal row">
+                                    <div class="form-group col-md-4">
+                                        <label>Tiêu đề</label>
+                                        <input asp-for="Name" type="text" class="form-control" placeholder="Tiêu đề">
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <button id="btnSearch" class="mt-4 btn btn-primary" type="button">
+                                            <i class="fa fa-search"></i> Search
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <div id="tblDataGrid" class="rows">
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="delete" tabindex="-1" role="dialog" aria-labelledby="delete" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Xóa</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form action="/Admin/Property/Delete" method="post">
+                    <div class="modal-body">
+                        <input hidden id="Id" name="Id" />
+                        <div class="form-group">
+                            <label class="col-form-label">Bạn có muốn xóa không?</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Không</button>
+                        <button type="submit" class="btn btn-primary">Có</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var pageIndex = '1';
+    var pageSize = '10';
+    $(document).ready(function () {
+        BindDataResult(pageIndex, pageSize, true)
+    })
+    $('#delete').on('show.bs.modal', function (event) {
+        var button = $(event.relatedTarget) // Button that triggered the modal
+        var Idstr = button.data('ids');
+        var modal = $(this)
+        modal.find('.modal-body #Id').val(Idstr)
+    })
+    $('#btnSearch').click(function (e) {
+        e.preventDefault();
+        BindDataResult(pageIndex, pageSize, true)
+    })
+    function BindDataResult(_index, _size, load) {
+        SystemProcess("#data-loading");
+        $.ajax({
+            url: 'List' + '?IsLoad=' + load,
+            type: 'POST',
+            cache: false,
+            data: {
+                Name: $("#Name").val(),
+                PageIndex: _index - 1,
+                PageSize: _size
+            },
+            success: function (msg) {
+                if (load) {
+                    RemoveSystemProcess("#data-loading");
+                    $("#tblDataGrid").html(msg);
+                }
+                else {
+                    RemoveSystemProcess("#data-loading");
+                    $("#resultDataGrid").html(msg);
+                }
+            },
+            error: function (jqXHR, exception) {
+                console.log('Error.\n' + jqXHR.responseText);
+            }
+        });
+    };
+</script>

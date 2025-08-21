@@ -1,0 +1,145 @@
+﻿@model Services.FilterModel.FilterPost
+@using batdongsan.ViewModel
+@using Newtonsoft.Json;
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    MessageModel message = (TempData["MessageModel"] != null) ? JsonConvert.DeserializeObject<MessageModel>(TempData["MessageModel"] as string) : null;
+
+}
+@if (message != null)
+{
+    <script type="text/javascript">
+        $(document).ready(function () {
+            showMessage('@(Html.Raw(message.Message))', '@message.Code');
+        });
+    </script>
+}
+<div class="container-fluid">
+    <div class="animated fadeIn">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i> Danh Mục Bài Viết
+                        <a href="/Posts/Create" class="btn  btn-ghost-primary active pull-right">Thêm mới</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="rows">
+                            <div class="col-md-12">
+                                <form class="form-horizontal row">
+                                    <div class="form-group col-md-4">
+                                        <label>Tiêu đề</label>
+                                        <input asp-for="Titile" type="text" class="form-control" placeholder="Tiêu đề">
+                                    </div>
+                                    <div class="form-group col-md-2">
+                                        <label>Giá nhỏ hơn</label>
+                                        <input asp-for="FromPrice" type="text" class="form-control" placeholder="Nhập giá">
+                                    </div>
+                                    <div class="form-group col-md-2">
+                                        <label>Giá lớn hơn</label>
+                                        <input asp-for="ToPrice" type="text" class="form-control" placeholder="Nhập giá">
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <button id="btnSearch" class="mt-4 btn btn-primary" type="button">
+                                            <i class="fa fa-search"></i> Search
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <div id="tblDataGrid" class="rows">
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="updateStatus" tabindex="-1" role="dialog" aria-labelledby="updateStatus" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Cập nhật bài đăng</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form asp-action="UpdateStatus" method="POST">
+                    <div class="modal-body">
+                        <input hidden id="Id" name="Id" />
+                        <div class="form-group">
+                            <label class="col-form-label">Tên nhà:</label>
+                            <input disabled type="text" class="form-control" id="recipient-name">
+                        </div>
+                        <div class="form-group">
+                            <label for="message-text" class="col-form-label">Trạng thái:</label>
+                            <select class="form-control" id="Status" name="Status">
+                                <option value="0">Chờ duyệt</option>
+                                <option value="1">Đang chạy</option>
+                                <option value="3">Khóa</option>
+                            </select>
+                        </div>
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-primary">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script type="text/javascript">
+    var pageIndex = '1';
+    var pageSize = '10';
+    $(document).ready(function () {
+        BindDataResult(pageIndex, pageSize, true)
+    })
+    $('#updateStatus').on('show.bs.modal', function (event) {
+        var button = $(event.relatedTarget) // Button that triggered the modal
+        var Idstr = button.data('ids');
+        var name = button.data('names');
+        var modal = $(this)
+        modal.find('.modal-title').text('Cập nhận trạng thái ' + name);
+        modal.find('.modal-body #Id').val(Idstr)
+        modal.find('.modal-body #recipient-name').val(name)
+    })
+
+    $('#btnSearch').click(function (e) {
+        e.preventDefault();
+        BindDataResult(pageIndex, pageSize, true)
+    })
+    function BindDataResult(_index, _size, load) {
+        SystemProcess("#data-loading");
+        $.ajax({
+            url: 'ListPostOfUsers_Data' + '?IsLoad=' + load,
+            type: 'POST',
+            cache: false,
+            data: {
+                Titile: $("#Titile").val(),
+                FromPrice: $("#FromPrice").val(),
+                ToPrice: $("#ToPrice").val(),
+                PageIndex: _index - 1,
+                PageSize: _size
+            },
+            success: function (msg) {
+                if (load) {
+                    RemoveSystemProcess("#data-loading");
+                    $("#tblDataGrid").html(msg);
+                }
+                else {
+                    RemoveSystemProcess("#data-loading");
+                    $("#resultDataGrid").html(msg);
+                }
+            },
+            error: function (jqXHR, exception) {
+                console.log('Error.\n' + jqXHR.responseText);
+            }
+        });
+    };
+</script>

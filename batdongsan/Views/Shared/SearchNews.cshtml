@@ -1,0 +1,18 @@
+﻿@model string
+@*
+    For more information on enabling MVC for empty projects, visit http://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+    <div class="card">
+        <div style="padding: 8px 16px 0px 16px;">
+            <h6 class="card-title">Tìm kiếm tin tức</h6>
+            <form method="get" asp-controller="News" asp-action="Search">
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control" value="@Model" name="q" placeholder="Tìm kiếm" aria-label="Tìm kiếm" aria-describedby="inputsearch">
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-secondary" type="submit" id="inputsearch">Tìm kiếm</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>

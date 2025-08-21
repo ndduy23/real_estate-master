@@ -1,0 +1,221 @@
+﻿@model batdongsan.ViewModel.ViewSearchPost;
+@{
+    var rangePrice = new batdongsan.ViewModel.SelectRangeModel()
+    {
+        Name = "Price",
+        From = 0,
+        To = 0,
+        Min = 0,
+        Max = 30000,
+        Step = 100,
+        Option = new Dictionary<string, string>()
+{
+            { "0-0", "Mức giá" },
+            { "0-30000", "Chưa xác định" },
+            { "0-500", "< 500 triệu" },
+            { "500-800", "500 - 800 triệu" },
+            { "800-1000", "800 triệu - 1 tỷ" },
+            { "1000-2000", "1 - 2 tỷ" },
+            { "2000-3000", "2 - 3 tỷ" },
+            { "3000-5000", "3 - 5 tỷ" },
+            { "5000-7000", "5 - 7 tỷ" },
+            { "7000-10000", "7 - 10 tỷ" },
+            { "10000-20000", "10 - 20 tỷ" },
+            { "20000-30000", "20 - 30 tỷ" },
+            { "30000-30000", "> 30 tỷ" }
+        },
+        Type = 0,
+        Value = Model.FromPrice + "-" + Model.ToPrice,
+    };
+
+    var rangeArea = new batdongsan.ViewModel.SelectRangeModel()
+    {
+        Name = "Area",
+        From = 0,
+        To = 0,
+        Min = 0,
+        Max = 500,
+        Step = 10,
+        Option = new Dictionary<string, string>()
+{
+            { "0-0", "Diện tích" },
+            { "0-500", "Chưa xác định" },
+            { "0-30", "<= 30 m²" },
+            { "30-50", "30 - 50 m²" },
+            { "50-80", "50 - 80 m²" },
+            { "80-100", "80 - 100 m²" },
+            { "100-150", "100 - 150 m²" },
+            { "150-200", "150 - 200 m²" },
+            { "200-250", "200 - 250 m²" },
+            { "250-300", "250 - 300 m²" },
+            { "300-500", "300 - 500 m²" },
+            { "500-500", ">= 500 m²" },
+        },
+        Type = 1,
+        Value = Model.FromArea + "-" + Model.ToArea,
+    };
+}
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="mb-4">Tìm kiếm bất động sản</h5>
+                <form method="get" asp-controller="Posts" asp-action="Index">
+                    <div class="row">
+                        <div class="col-lg-4 col-12 mb-3">
+                            <select class="form-select" name="categoryId" id="categoryId" value="@Model.CategoryId">
+                                <option selected value="0">Loại nhà đất</option>
+                                @foreach (var category in Model.Category)
+                                {
+                                    <option value="@category.CategoryId" selected="@(category.CategoryId == Model.CategoryId)">@category.Title</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-lg-8 col-12 mb-3">
+                            <div class="input-group">
+                                <input type="text" value="@Model.Query" class="form-control" name="q" placeholder="Tìm kiếm" aria-label="Tìm kiếm" aria-describedby="inputsearch">
+                                <div class="input-group-append d-none d-sm-block">
+                                    <button class="btn btn-outline-secondary" type="submit" id="inputsearch">Tìm kiếm</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-12 mb-3">
+                            <select class="form-select form-select-sm" placeholder="Địa chỉ" aria-label="Vị trí" asp-for="ProvinceId">
+                            </select>
+                        </div>
+                        <div class="col-lg-4 col-6 mb-3">
+                            @{
+                                Html.RenderPartial("SelectRange", rangePrice);
+                            }
+                        </div>
+                        <div class="col-lg-4 col-6 mb-3">
+                            @{
+                                Html.RenderPartial("SelectRange", rangeArea);
+                            }
+                        </div>
+
+                        <div id="expand" class="row" hidden>
+                            <div class="col-6 col-lg-3 mb-3">
+                                <select asp-for="DistrictId" class="form-select form-select-sm">
+                                    <option selected="selected" value="0">Quận/Huyện</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-lg-3 mb-3">
+                                <select asp-for="WardId" class="form-select form-select-sm">
+                                    <option selected="selected" value="0">Xã/Phường</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-lg-3 mb-3">
+                                <select asp-for="Contract" class="form-select form-select-sm">
+                                    <option selected="selected" value="0">Pháp lý</option>
+                                    <option value="1">Sổ đỏ</option>
+                                    <option value="2">Sổ hồng</option>
+                                    <option value="3">Hợp đồng</option>
+                                    <option value="4">Giấy tờ hợp lệ</option>
+                                    <option value="5">Khác</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-lg-3 mb-3">
+                                <select asp-for="DirectionType" class="form-select form-select-sm">
+                                    <option selected="selected" value="0">Hướng nhà/đất</option>
+                                    <option value="1">Đông</option>
+                                    <option value="2">Tây</option>
+                                    <option value="3">Nam</option>
+                                    <option value="4">Bắc</option>
+                                    <option value="5">Đông - Bắc</option>
+                                    <option value="6">Tây - Bắc</option>
+                                    <option value="7">Tây - Nam</option>
+                                    <option value="8">Đông - Nam</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button id="btn_expand" onclick="openExpand()" type="button" class="btn btn-sm btn-outline"><i class="fas fa-chevron-down"></i></button>
+                        </div>
+                        <div class="col-12 d-block d-sm-none">
+                            <button class="btn btn-outline-secondary" style="width:100%" type="submit" id="inputsearch">Tìm kiếm</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+    window.addEventListener("load", function () {
+        getProvice();
+
+        $("#ProvinceId").change(function () {
+            var id = $(this).val();
+            if (id != null && id != 0) {
+                getParnet(id, false);
+                $("#DistrictId option").remove();
+                $("#WardId option").remove();
+            }
+        });
+        $("#DistrictId").change(function () {
+            var id = $(this).val();
+            if (id != null && id != 0) {
+                getParnet(id, true);
+                $("#WardId option[value='X']").remove();
+            }
+        });
+    });
+
+            function openExpand() {
+                var tag = $('#expand');
+                var icon = $('#btn_expand i');
+                
+                if (tag.attr("hidden") == "hidden") {
+                    tag.attr('hidden', false);
+                    icon.removeClass("fa-chevron-down")
+                    icon.addClass("fa-chevron-up")
+                } else {
+                    tag.attr('hidden', true);
+                    icon.removeClass("fa-chevron-up")
+                    icon.addClass("fa-chevron-down")
+                }
+
+            }
+    function getProvice() {
+        $("#ProvinceId").html('');
+            $.ajax({
+                type: 'GET',
+                url: '@Url.Action("GetProvincial", "Territories")',
+                success: function (data) {
+                    $("#ProvinceId").append(new Option('Trên toàn quốc', '0'));
+                    data.forEach((adress) => {
+                        if (adress.territoriesID == '@Model.ProvinceId') {
+                            $("#ProvinceId").append(new Option(adress.slug, adress.territoriesID, true, true));
+                        } else {
+                            $("#ProvinceId").append(new Option(adress.slug, adress.territoriesID));
+                        }
+
+
+                    })
+                }
+            })
+        }
+
+    function getParnet(Id, IsWard) {
+        $.ajax({
+            type: 'GET',
+            url: '@Url.Action("GetParnet", "Territories")' + "?idParnet=" + Id,
+            success: function (data) {
+                if (IsWard) {
+                    $("#WardId").append(new Option('Xã/Phường', '0'));
+                } else {
+                    $("#DistrictId").append(new Option('Quận/Huyện', '0'));
+                }
+                data.forEach((adress) => {
+                    if (IsWard) {
+                        var o = new Option(adress.slug, adress.territoriesID);
+                        $("#WardId").append(o);
+                    }
+                    else {
+                        var o = new Option(adress.slug, adress.territoriesID);
+                        $("#DistrictId").append(o);
+                    }
+                })
+            }
+        })
+    }
+        </script>

@@ -1,0 +1,306 @@
+﻿@{
+    Layout = null;
+    var total = Convert.ToInt32(ViewData["Total"]);
+
+    string ddlPageSize = "ddlPageSize";
+    string txtTotalRecord = "totalRecord";
+    string txtTotalPage = "total-page";
+
+    string txtCurrentPage = "txtCurrentPage";
+    string txtPrevious = "btn_previous";
+    string txtNext = "btn_next";
+    var issub = 0;
+    var suffixControl = ViewData["SuffixControl"] != null ? ViewData["SuffixControl"] : string.Empty;
+    if (!string.IsNullOrWhiteSpace(suffixControl.ToString()))
+    {
+        ddlPageSize = ddlPageSize + $"_{suffixControl}";
+        txtTotalRecord = txtTotalRecord + $"_{suffixControl}";
+        txtTotalPage = txtTotalPage + $"_{suffixControl}";
+        txtCurrentPage = txtCurrentPage + $"_{suffixControl}";
+        txtPrevious = txtPrevious + $"_{suffixControl}";
+        txtNext = txtNext + $"_{suffixControl}";
+
+    }
+    var subBindData = ViewData["SubBindData"] != null ? ViewData["SubBindData"] : string.Empty;
+    if (!string.IsNullOrWhiteSpace(subBindData.ToString()))
+    {
+        issub = 1;
+    }
+
+
+    var tabnumber = ViewData["tabnumber"] != null ? ViewData["tabnumber"] : string.Empty;
+
+    if (string.IsNullOrWhiteSpace(tabnumber.ToString()))
+    {
+        tabnumber = 0;
+    }
+}
+<style>
+    . disabled {
+        border: 1px solid #999999;
+        background-color: #cccccc;
+        color: #666666;
+    }
+</style>
+<div class="row">
+    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <div class="pull-left mr-10">
+            <label>
+                Số dòng
+            </label>
+            <select id="@ddlPageSize" class="form-control input-sm">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="1000">1000</option>
+            </select>
+        </div>
+        <div class="pull-left dataTables_info">Tổng số <strong class="text-danger" id="@txtTotalRecord">@total</strong> bản ghi <span id="@txtTotalPage"></span></div>
+    </div>
+    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 ">
+        <div class="dataTables_paginate paging_simple_numbers pull-right">
+            <label class="lb-page">
+                <span>Trang</span>
+                <input class="form-control input-sm input-page" type="text" value="1" id="@txtCurrentPage" onkeypress="return OnlyNumbers(event);" />
+            </label>
+            <ul style="display:inline-flex" class="pagination">
+                <li class="page-link previous disabled" id="@txtPrevious">
+                    <a href="javascript:;"><i class="fa fa-chevron-left"></i></a>
+                </li>
+                <li class="page-link next disabled" id="@txtNext">
+                    <a href="javascript:;"><i class="fa fa-chevron-right"></i></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+
+
+    jQuery(document).ready(function ($) {
+        if ($('#@ddlPageSize').length > 0) $('#@ddlPageSize').val(parseInt(pageSize)).prop('selected', true);
+
+        pageSize = parseInt($('#@ddlPageSize').val());
+        pageIndex = 1;
+        var totalItem = parseInt('@total');
+        var totalPage = Math.floor(totalItem / pageSize) + (totalItem % pageSize > 0 ? 1 : 0);
+        AppendTotalPage(totalPage);
+
+        //console.log("PageIndex: " + pageIndex + "//PageSize: " + pageSize + "//TotalItems: " + totalItem + "//TotalPage: " + totalPage);
+
+        if (parseInt(pageSize) < totalItem) {
+            $('#@txtNext').removeClass('disabled');
+        }
+        if ($('#@txtPrevious').length > 0) {
+            $('#@txtPrevious').click(function () {
+                pageIndex--;
+                if (parseInt(pageIndex) == 1) $(this).addClass('disabled');
+                if (parseInt(pageIndex) > 0) {
+                    if (@issub ==1)
+                    {
+                        BindDataResultSub(pageIndex, pageSize, false);
+                        $('#@txtNext').removeClass('disabled');
+                    } else {
+                        if(@tabnumber ==0)
+                        {
+                            BindDataResult(pageIndex, pageSize, false);
+                        }else if(@tabnumber ==1)
+                        {
+                            BindDataResult1(pageIndex, pageSize, false);
+                        }else if(@tabnumber ==2)
+                        {
+                            BindDataResult2(pageIndex, pageSize, false);
+                        }else if(@tabnumber ==3)
+                        {
+                            BindDataResult3(pageIndex, pageSize, false);
+                        }else if(@tabnumber ==4)
+                        {
+                            BindDataResult4(pageIndex, pageSize, false);
+                        }else
+                        {
+                            BindDataResult(pageIndex, pageSize, false);
+                        }
+
+
+                        $('#@txtNext').removeClass('disabled');
+                    }
+
+
+                }
+                UpdateCurrentPage(pageIndex);
+            });
+        }
+
+        if ($('#@txtNext').length > 0) {
+            $('#@txtNext').click(function () {
+                pageIndex++;
+                //alert(pageIndex + " ///Total: " + totalItem + " zize: " + pageSize);
+                if (pageIndex >= totalPage) $(this).addClass('disabled');
+
+                if (parseInt(pageIndex) <= parseInt(totalPage)) {
+
+                    if (@issub ==1)
+                    {
+                        BindDataResultSub(pageIndex, pageSize, false);
+
+                    } else {
+                        if(@tabnumber ==0)
+                        {
+                            BindDataResult(pageIndex, pageSize, false);
+                        }else if(@tabnumber ==1)
+                        {
+                            BindDataResult1(pageIndex, pageSize, false);
+                        }else if(@tabnumber ==2)
+                        {
+                            BindDataResult2(pageIndex, pageSize, false);
+                        }else if(@tabnumber ==3)
+                        {
+                            BindDataResult3(pageIndex, pageSize, false);
+                        }else if(@tabnumber ==4)
+                        {
+                            BindDataResult4(pageIndex, pageSize, false);
+                        }else
+                        {
+                            BindDataResult(pageIndex, pageSize, false);
+                        }
+
+                    }
+
+                    $('#@txtPrevious').removeClass('disabled');
+                }
+                else {
+                    $(this).addClass('disabled');
+                }
+                UpdateCurrentPage(pageIndex);
+            });
+        }
+
+        if ($('#@ddlPageSize').length > 0) {
+            $('#@ddlPageSize').change(function () {
+                pageSize = $(this).val();
+                pageIndex = 1;
+                totalPage = Math.floor(totalItem / pageSize) + (totalItem % pageSize > 0 ? 1 : 0);
+                AppendTotalPage(totalPage);
+
+                if (parseInt(totalPage) > parseInt(pageIndex)) {
+                    $('#@txtPrevious').addClass('disabled');
+                    $('#@txtNext').removeClass('disabled');
+                }
+                if (parseInt(totalItem) < parseInt(pageSize)) {
+                    $('#@txtPrevious, #@txtNext').addClass('disabled');
+                }
+                $('#@txtCurrentPage').val(1);
+                if (@issub ==1)
+                {
+                    BindDataResultSub(pageIndex, pageSize, false);
+
+                } else {
+                    if(@tabnumber ==0)
+                    {
+                        BindDataResult(pageIndex, pageSize, false);
+                    }else if(@tabnumber ==1)
+                    {
+                        BindDataResult1(pageIndex, pageSize, false);
+                    }else if(@tabnumber ==2)
+                    {
+                        BindDataResult2(pageIndex, pageSize, false);
+                    }else if(@tabnumber ==3)
+                    {
+                        BindDataResult3(pageIndex, pageSize, false);
+                    }else if(@tabnumber ==4)
+                    {
+                        BindDataResult4(pageIndex, pageSize, false);
+                    }else
+                    {
+                        BindDataResult(pageIndex, pageSize, false);
+                    }
+
+                }
+            });
+            $('#@txtCurrentPage').blur(function () {
+                var $val = $(this).val();
+                if ($val == 0) {
+                    $val = 1;
+                    $(this).val(1);
+                }
+
+                if ($val > 1) {
+                    if ($val < totalPage) $('#@txtPrevious, #@txtNext').removeClass('disabled');
+                    if ($val >= totalPage) {
+                        $val = totalPage;
+                        $(this).val(totalPage);
+                        $('#@txtPrevious').removeClass('disabled');
+                        $('#@txtNext').addClass('disabled');
+                    }
+                }
+                else if ($val == 1) {
+                    if (totalPage > 1) {
+                        $('#@txtNext').removeClass('disabled');
+                        $('#@txtPrevious').addClass('disabled');
+                    }
+                }
+
+                pageIndex = parseInt($val);
+                if (@issub ==1)
+                {
+                    BindDataResultSub(pageIndex, pageSize, false);
+
+                } else {
+                    if(@tabnumber ==0)
+                    {
+                        BindDataResult(pageIndex, pageSize, false);
+                    }else if(@tabnumber ==1)
+                    {
+                        BindDataResult1(pageIndex, pageSize, false);
+                    }else if(@tabnumber ==2)
+                    {
+                        BindDataResult2(pageIndex, pageSize, false);
+                    }else if(@tabnumber ==3)
+                    {
+                        BindDataResult3(pageIndex, pageSize, false);
+                    }else if(@tabnumber ==4)
+                    {
+                        BindDataResult4(pageIndex, pageSize, false);
+                    }else
+                    {
+                        BindDataResult(pageIndex, pageSize, false);
+                    }
+
+                }
+            });
+        }
+
+        function UpdateCurrentPage(pIndex) {
+            if (parseInt(pIndex) <= totalPage && parseInt(pIndex) >= 1) $('#@txtCurrentPage').val(pIndex);
+        };
+
+        function AppendTotalPage(totalPage) {
+            $('#@txtTotalPage').empty();
+            if (totalPage > 0) $('#@txtTotalPage').append(' / <strong class="text-danger">' + FormatCurrency(totalPage) + '</strong> trang');
+        };
+    });
+
+    function OnlyNumbers(e) {
+        var unicode = e.charCode ? e.charCode : e.keyCode
+        if (unicode != 8) { //if the key isn't the backspace key (which we should allow)
+            if (unicode < 48 || unicode > 57) //if not a number Or number 0
+                return false //disable key press
+        }
+    };
+    function FormatCurrency(num) {
+        num = num.toString().replace(/\$|\,/g, '');
+        if (isNaN(num))
+            num = "0";
+        sign = (num == (num = Math.abs(num)));
+        num = Math.floor(num * 100 + 0.50000000001);
+        cents = num % 100;
+        num = Math.floor(num / 100).toString();
+        if (cents < 10)
+            cents = "0" + cents;
+        for (var i = 0; i < Math.floor((num.length - (1 + i)) / 3) ; i++)
+            num = num.substring(0, num.length - (4 * i + 3)) + "." + num.substring(num.length - (4 * i + 3));
+        var result = (((sign) ? '' : '-') + num + '.' + cents);
+        return result.substring(0, result.length - 3).replace(',', '.');
+    };
+</script>

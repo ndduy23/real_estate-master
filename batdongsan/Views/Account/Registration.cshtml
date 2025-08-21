@@ -1,0 +1,81 @@
+﻿@model batdongsan.ViewModel.RegistrationModelUser 
+@{
+    ViewData["Title"] = "Registration";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutFullScreen.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="animated fadeIn">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card mx-4">
+                    <div class="card-body p-4">
+                        <h1>Đăng ký</h1>
+                        <p class="text-muted">Tạo tài khoản</p>
+                        <form asp-controller="Account" asp-action="Registration" asp->
+                            <div class="input-group mb-3">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">
+                                        <i class="icon-user"></i>
+                                    </span>
+                                </div>
+                                <input asp-for="FullName" class="form-control" type="text" placeholder="Họ và tên">
+                            </div>
+                            <p class="text-muted"><span asp-validation-for="FullName" class="text-danger"></span></p>
+                            <div class="input-group mb-3">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">
+                                        <i class="icon-user"></i>
+                                    </span>
+                                </div>
+                                <input asp-for="UserName" class="form-control" type="text" placeholder="Tên tài khoản ">
+                            </div>
+                            <p class="text-muted"><span asp-validation-for="UserName" class="text-danger"></span></p>
+                            <div class="input-group mb-3">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">@@</span>
+                                </div>
+                                <input asp-for="Email" class="form-control" type="text" placeholder="Email">
+
+                            </div>
+                            <p class="text-muted"><span asp-validation-for="Email" class="text-danger"></span></p>
+
+                            <div class="input-group mb-3">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">
+                                        <i class="icon-lock"></i>
+                                    </span>
+                                </div>
+                                <input asp-for="NumberPhone" class="form-control" placeholder="Số điện thoại">
+                            </div>
+                            <p class="text-muted"><span asp-validation-for="NumberPhone" class="text-danger"></span></p>
+
+                            <div class="input-group mb-4">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">
+                                        <i class="icon-lock"></i>
+                                    </span>
+                                </div>
+                                <input asp-for="Password" class="form-control" type="password" placeholder="Nhập mật khẩu">
+                            </div>
+                            <p class="text-muted"><span asp-validation-for="Password" class="text-danger"></span></p>
+                            <div class="input-group mb-4">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">
+                                        <i class="icon-lock"></i>
+                                    </span>
+                                </div>
+                                <input asp-for="PasswordConfirm" class="form-control" type="password" placeholder="Nhập lại mật khẩu">
+                            </div>
+                            <p class="text-muted"><span asp-validation-for="PasswordConfirm" class="text-danger"></span></p>
+                            <p class="text-muted">@Html.ValidationMessage("Error")</p>
+
+                            <button class="btn btn-block btn-success" type="submit">Create Account</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

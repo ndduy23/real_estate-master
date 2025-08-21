@@ -1,0 +1,109 @@
+﻿@using batdongsan.ViewModel;
+
+@{
+    ViewData["Title"] = "Bất động sản Bắc Ninh - Tin tức";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    List<ViewCardNews> newsLatest = ViewData["NewLatest"] as List<ViewCardNews>;
+    List<ViewCardNews> newsHighLight = ViewData["NewsHighLight"] as List<ViewCardNews>;
+    int totalPage = ViewBag.TotalPage == null ? 1 : ViewBag.TotalPage;
+    int page = ViewBag.Page == null ? 1 : ViewBag.Page;
+    List<string> imagesAds = ViewData["AdsImages"] as List<string>;
+}
+
+    <div class="row">
+        <div class="col-lg-8 col-12">
+            @if (newsHighLight.Count > 0)
+            {
+                <div class="row">
+                    @for (int i = 0; i < newsHighLight.Count; i++)
+                    {
+                        if (i == 0)
+                        {
+                            <div class="col-8">
+                                <a class="row mb-3 link" href="~/News/Details/@newsHighLight[i].NewsId">
+                                    <img src="@newsHighLight[i].Thumbnail" style="width: 100%;height: 320px;object-fit: cover;" />
+                                </a>
+                            </div>
+                            <div class="col-4">
+                                <a class="row mb-3 link" href="~/News/Details/@newsHighLight[i].NewsId">
+                                    <h5>@newsHighLight[i].Title</h5>
+                                    <p>@newsHighLight[i].Description</p>
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-4">
+                                <a class="link" href="~/News/Details/@newsHighLight[i].NewsId">
+                                    <img src="@newsHighLight[i].Thumbnail" style="width: 100%;height: 160px;object-fit: cover;" />
+                                    <div class="mt-2">
+                                        <h6>@newsHighLight[i].Title</h6>
+                                        <p class="ellipsis">@newsHighLight[i].Description</p>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    }
+                </div>
+                <hr />
+            }
+            <h4 class="my-4">Tin tức mới</h4>
+            <div>
+                @if (newsLatest == null || newsLatest.Count == 0)
+                {
+                    <div class="text-center p-5">
+                        <h6>Không có dữ liệu</h6>
+                    </div>
+                }
+                else
+                {
+                    @foreach (ViewCardNews news in newsLatest)
+                    {
+                        <div class="row mb-3">
+                            <div class="col-4">
+                                <a href="~/News/Details/@news.NewsId" class="link">
+                                    <img src="@news.Thumbnail" style="width: 100%;height: 176px;object-fit: cover;" />
+                                </a>
+                            </div>
+                            <div class="col-8">
+                                <a href="~/News/Details/@news.NewsId" class="link">
+                                    <h5>@news.Title</h5>
+                                    <div><a href="~/News/Category/@news.CategoryId" class="link"><b>@news.CategoryName</b></a><span style="margin: 0 10px;font-weight: 900;">·</span><span>@String.Format("{0:dd/MM/yyyy}", news.UploadTime)</span></div>
+                                    <p class="ellipsis">@news.Description</p>
+                                </a>
+                            </div>
+                        </div>
+                    }
+                    <nav aria-label="Page navigation mt-3">
+                        <ul class="pagination justify-content-center mt-4">
+                            <li class="page-item disabled">
+                                <a class="page-link" href="~/News?page=@(page - 1)" aria-disabled="@(page > 1)">Trang trước</a>
+                            </li>
+                            @for (int i = 1; i <= totalPage; i++)
+                            {
+                                <li class="page-item"><a class="page-link" href="~/News?page=@i">@i</a></li>
+                            }
+                            <li class="page-item">
+                                <a class="page-link" href="~/News?page=@(page + 1)" aria-disabled="@(page < totalPage)">Trang sau</a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4 col-12">
+            @{
+                Html.RenderPartial("SearchNews", "");
+            }
+            <div class="mt-3 d-none d-sm-block">
+                @if (imagesAds != null)
+                {
+                    @foreach (var item in imagesAds)
+                    {
+                        <img src="@item" style="width: 100%;height: 600px;object-fit: cover;">
+                    }
+                }
+            </div>
+        </div>
+    </div>

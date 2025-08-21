@@ -1,0 +1,96 @@
+﻿@using batdongsan.ViewModel;
+@{
+    ViewData["Title"] = "Bất động sản Bắc Ninh - Trang chủ";
+    List<ViewCardNews> lstNews = ViewData["News"] as List<ViewCardNews>;
+    List<ViewCardPost> lstPost = ViewData["Post"] as List<ViewCardPost>;
+    List<string> imagesAds = ViewData["AdsImages"] as List<string>;
+    ViewSearchPost search = ViewData["Search"] as ViewSearchPost;
+}
+
+<div class="row">
+    <div class="col-lg-2 col-12">
+        <div class="d-none d-sm-block">
+            @if (imagesAds != null)
+            {
+                @foreach (var item in imagesAds)
+                {
+                    <img src="@item" style="margin-top:5px;width: 100%;height: 600px;object-fit: cover;">
+                }
+            }
+        </div>
+    </div>
+    <div class="col-lg-6 col-12">
+
+        @Html.Partial("SearchPost", search)
+        <div class="card text-dark bg-light my-3">
+            <div class="card-body py-3">
+                <div class="card-title mb-4">
+                    <h5>
+                        Danh sách bất động sản
+                    </h5>
+                </div>
+                @if (lstPost.Count == 0)
+                {
+                    <div class="text-center p-5">
+                        <h6>Không có dữ liệu</h6>
+                    </div>
+                }
+                else
+                {
+                    @foreach (ViewCardPost postCard in lstPost)
+                    {
+                        <div class="row mb-3">
+                            <div class="col-lg-3 col-4 pl-1">
+                                <a href="~/Posts/Details/@postCard.PostId">
+                                    <img src="@postCard.Image" style="width: 100%;height: 116px;object-fit: cover;" />
+                                </a>
+                            </div>
+                            <div class="col-lg-9 col-8 px-0">
+                                <a href="~/Posts/Details/@postCard.PostId" class="link">
+                                    <h6 class="mb-0 ellipsis">@postCard.Title</h6>
+                                    <div>@postCard.Price<span style="margin: 0 10px;font-weight: 900;">·</span>@postCard.Area m²</div>
+                                    <div>@postCard.Address</div>
+                                    <div><small>@postCard.UploadTime.ToString("dd/MM/yyyy")</small></div>
+                                </a>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-12">
+        <div class="card bg-light mb-3">
+            <div class="card-body" style="min-height: 168px; ">
+                <div class="card-title mb-4">
+                    <h5>Tin tức</h5>
+                </div>
+                @if (lstNews.Count == 0)
+                {
+                    <div class="text-center p-5">
+                        <h6>Không có dữ liệu</h6>
+                    </div>
+                }
+                else
+                {
+                    @foreach (ViewCardNews news in lstNews)
+                    {
+                        <div class="row mb-3">
+                            <div class="col-4 pl-1">
+                                <a href="~/News/Details/@news.NewsId">
+                                    <img src="@news.Thumbnail" style="width: 100%;height: 64px;object-fit: cover;" />
+                                </a>
+                            </div>
+                            <div class="col-8 px-0">
+                                <a href="~/News/Details/@news.NewsId" class="link">
+                                    <h6 class="mb-0">@news.Title</h6>
+                                    <small>@news.UploadTime.ToString("0:dd/MM/yyyy")</small>
+                                </a>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

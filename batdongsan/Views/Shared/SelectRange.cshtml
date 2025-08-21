@@ -1,0 +1,146 @@
+﻿@model batdongsan.ViewModel.SelectRangeModel;
+
+@{ 
+    string name = Model.Name + "_" + DateTimeOffset.Now.ToUnixTimeSeconds();
+    string idDropdown = name + "_dropdown";
+    string idTagFrom = name + "_from";
+    string idTagTo = name + "_to";
+    string idTagRange = name + "_range";
+
+    string valueTagFrom = "from" + Model.Name;
+    string valueTagTo = "To" + Model.Name;
+
+    string value = Model.Option.Count > 0 ? Model.Option.GetValueOrDefault(Model.Value) : "0-0";
+}
+
+<div class="dropdown" id="@idDropdown" style="width: 100%">
+    <button class="btn btn-outline-dark btn-sm dropdown-toggle" style="width:100%;border: 1px solid #ced4da;" id="@name" type="button" id="dropdownPrice" data-bs-toggle="dropdown" aria-expanded="false">
+    </button>
+    <div class="dropdown-menu" style="width: 208px" aria-labelledby="dropdownPrice">
+        <div class="px-3">
+            <div class="input-group input-group-sm mb-2">
+                <input placeholder="Từ" name="@valueTagFrom" type="text" id="@idTagFrom" aria-label="First name" class="form-control">
+                <span class="input-group-text">-</span>
+                <input placeholder="Đến" name="@valueTagTo" type="text" id="@idTagTo" aria-label="Last name" class="form-control">
+            </div>
+            <input type="text" id="@idTagRange" class="@idTagRange" value="" />
+            <div class="mt-3" style="max-height: 240px; overflow:auto">
+                @foreach (var item in Model.Option)
+                {
+                    <a class="dropdown-item" value="@item.Key">@item.Value</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.addEventListener("load", function () {
+         $('@string.Format("#{0}", idTagRange)').ionRangeSlider({
+            skin: "flat",
+            type: "double",
+            min: 0,
+            max: @Model.Max,
+            from: @Model.From,
+            to: @Model.To,
+            step: @Model.Step,
+            hide_min_max: false,
+            hide_from_to: false,
+            onChange: function (data) {
+                from = data.from;
+                to = data.to;
+
+                $('@string.Format("#{0}", idTagFrom)').prop("value", from);
+                $('@string.Format("#{0}", idTagTo)').prop("value", to);
+
+                var text = "";
+                var typeValue = @Model.Type;
+                if(from == 0 && to == 0) {
+                    text = '@Html.Raw(Model.Option.Count > 0 ? Model.Option.First().Value : "")';
+                } else if (from == @Model.Max) {
+                    text = "> " + parseValue(from, typeValue);
+                } else if(to <= @Model.Min) {
+                    text = "< " + parseValue(to, typeValue);
+                } else {
+                    text = parseValue(from, typeValue) + " - " + parseValue(to, typeValue);
+                }
+
+                $('@string.Format("#{0}", name)').text(text);
+            },
+            onUpdate: function (data) {
+                from = data.from;
+                to = data.to;
+
+                $('@string.Format("#{0}", idTagFrom)').prop("value", from);
+                $('@string.Format("#{0}", idTagTo)').prop("value", to);
+
+                var text = "";
+                var typeValue = @Model.Type;
+                if((from == 0 && to == 0)) {
+                    text = '@Html.Raw(Model.Option.GetValueOrDefault(0 + "-" + 0))';
+                } else if (from == 0 && to == @Model.Max) {
+                    text = '@Html.Raw(Model.Option.GetValueOrDefault(0 + "-" + @Model.Max))';
+                } else if (from == @Model.Max) {
+                    text = "> " + parseValue(from, typeValue);
+                } else if(to <= @Model.Min) {
+                    text = "< " + parseValue(to, typeValue);
+                } else {
+                    text = parseValue(from, typeValue) + " - " + parseValue(to, typeValue);
+                }
+
+                $('@string.Format("#{0}", name)').text(text);
+            },
+        });
+
+        $('@string.Format("#{0}", idTagFrom)').on("change", function () {
+            var val = $(this).prop("value");
+            // validate
+            if (val < 0) {
+              val = 0;
+            } else if (val > to) {
+              val = to;
+            }
+            $('@string.Format("#{0}", idTagRange)').data("ionRangeSlider").update({
+              from: val
+            });
+            $(this).prop("value", val);
+        });
+
+        $('@string.Format("#{0}", idDropdown)').find('.dropdown-menu').on("click.bs.dropdown", function (e) {
+            e.stopPropagation();
+            e.preventDefault();
+        });
+
+        $('@string.Format("#{0}", idDropdown)').find('.dropdown-item').on("click", function (e) {
+            var value = e.target.getAttribute("value").split("-");
+            $('@string.Format("#{0}", idDropdown)').find(".btn").dropdown('toggle');
+            $('@string.Format("#{0}", idTagRange)').data("ionRangeSlider").update({
+                to: value[1],
+                from: value[0]
+            });
+        });
+
+        $('@string.Format("#{0}", name)').text('@Html.Raw(value)');
+    });
+
+    function parseValue(value, typeValue) {
+        if (typeValue == 1) {
+            return area2String(value);
+        } else {
+            return price2String(value);
+        }
+    }
+
+    function area2String(area) {
+        return area + " m²";
+    }
+
+    function price2String(price) {
+        let count = Math.log10(price);
+        if (count >= 3) {
+            return Math.round((price / 1000 + Number.EPSILON) * 10) / 10 + " tỷ";
+        } else {
+            return price + " triệu"
+        }
+    }
+</script>

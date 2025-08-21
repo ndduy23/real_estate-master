@@ -1,0 +1,41 @@
+﻿@model Services.OutputModel.NewsOutputModel
+@using Core.Helper
+@using Services.Enum
+@{
+    Layout = null;
+}
+<div class="col-md-12">
+    @if (Model.IsReload)
+    {
+        <partial name="_PagingControl" view-data='@new ViewDataDictionary(ViewData){ { "Total", Model.TotalRows} }' />
+    }
+    <div id="resultDataGrid">
+        <table class="table table-responsive-sm table-bordered">
+            <thead>
+                <tr class="text-center">
+                    <th>Tiêu đề</th>
+                    <th>Ngày đăng</th>
+                    <th>Danh mục</th>
+                    <th width="20%">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.lstData)
+                {
+                    <tr>
+                        <td>@item.Title</td>
+                        <td>@string.Format("{0:dd/MM/yyyy}", item.UploadTime)</td>
+                        <td>@item.Category.Title</td>
+                        <td>
+                            <div class="d-grid gap-2 d-md-block text-center">
+                                <a class="btn btn-primary" href="@Html.Raw("/Admin/News/Edit/"+ item.NewsId)">Cập nhật</a>
+                                <a class="btn btn-danger" href="/Admin/News/Delete">Xóa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+    </div>
+</div>

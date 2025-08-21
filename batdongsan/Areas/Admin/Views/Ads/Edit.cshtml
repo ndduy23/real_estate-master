@@ -1,0 +1,124 @@
+﻿@model batdongsan.Areas.Admin.Model.AdsViewModel
+
+@{
+    ViewData["Title"] = "Thêm danh quảng cáo";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    Thông tin cơ bản
+                </div>
+                <div class="card-body">
+                    <form asp-route="/Admin/Ads/Create">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        @Html.HiddenFor(x => x.AdsId)
+                        @Html.HiddenFor(x => x.ImageId)
+                        @Html.HiddenFor(x => x.CreateTime)
+                        @Html.HiddenFor(x => x.UserId)
+                        <div class="form-group">
+                            <label asp-for="Title" class="control-label"></label>
+                            <input asp-for="Title" class="form-control" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="Note" class="control-label"></label>
+                            <input asp-for="Note" class="form-control" />
+                            <span asp-validation-for="Note" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="Description" class="control-label"></label>
+                            <input asp-for="Description" class="form-control" />
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="IsActived" class="control-label"></label>
+                            <input type="checkbox" asp-for="IsActived" />
+                            <span asp-validation-for="IsActived" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <div id="UploadFile">
+                                @if (Model.ImageId == 0)
+                                {
+                                    <img id="pathAds" src="~/no-image.png" />
+                                }
+                                else
+                                {
+                                    <img id="pathAds" src="@Html.Raw(Model.PathImages)" />
+                                }
+                                <div class="form-group" hidden>
+                                    <input type="file" name="files" multiple class="form-control selectImage" id="images" />
+                                </div>
+                                <div class="ml-2 form-group">
+                                    <input onclick="openFile()" name="submit" value="Upload file" class="btn btn-primary" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="TypeLocation" class="control-label"></label>
+                            <select asp-for="TypeLocation" class="form-control">
+                                <option value="1">Trang chủ</option>
+                                <option value="2">Trang tin tức</option>
+                                <option value="3">Trang danh mục</option>
+                                <option value="4">Trang tin tức chi tiết</option>
+                                <option value="5">Trang bài viết chi tiết</option>
+                            </select>
+                            <span asp-validation-for="TypeLocation" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" value="Tạo" class="btn btn-primary">Lưu</button>
+                            <a href="/Admin/Ads/Index" class="btn btn-danger"> Hủy</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function openFile() {
+        $('#images').click();
+    }
+    var dataImage = [];
+    $(document).ready(function () {
+        $(".selectImage").change(function () {
+            var totalfiles = $('#images').prop('files').length;
+            var lstfile = $('#images').prop('files')
+            if (totalfiles > 0) {
+                for (var i = 0; i < totalfiles; i++) {
+                    if (lstfile[i].name.match(/.(jpg|jpeg|png|gif|txt)$/i)) {
+                        var nameFile = lstfile[i];
+                        dataImage[i] = nameFile;
+                    }
+                }
+            }
+            if (dataImage != null) {
+                uploadFile(dataImage)
+            }
+        });
+    })
+     var uploadFile = function (data) {
+        var form_data = new FormData();
+        data.forEach((image) => {
+            form_data.append('file', image)
+        });
+        $.ajax({
+            type: 'POST',
+            url: "@Url.Action("UploadFileByForm", "Upload")",
+            data: form_data,
+            contentType: false,
+            dataType: 'json',
+            processData: false,
+            cache: false,
+            success: function (data) {
+                console.log(data);
+                var path = data[0].url;
+                var ids = data[0].imageId;
+                $('#pathAds').attr("src", path);
+                $('#ImageId').val(ids);
+            }
+        });
+    }
+</script>

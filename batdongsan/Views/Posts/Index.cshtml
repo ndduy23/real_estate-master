@@ -1,0 +1,119 @@
+﻿@using batdongsan.ViewModel
+@{
+    ViewData["Title"] = "Tìm kiếm bất động sản - Bất động sản Bắc Ninh";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    List<ViewCardPost> posts = ViewData["Posts"] as List<ViewCardPost>;
+    List<ViewCardNews> lstNews = ViewData["News"] as List<ViewCardNews>;
+    int totalPage = ViewBag.TotalPage == null ? 1 : ViewBag.TotalPage;
+    int page = ViewBag.Page == null ? 1 : ViewBag.Page;
+    var search = ViewData["ViewSearchPost"] as ViewSearchPost;
+    List<string> imagesAds = ViewData["AdsImages"] as List<string>;
+}
+
+    <div class="row">
+        <div class="col-lg-2 col-12">
+            <div class="d-none d-sm-block">
+                @if (imagesAds != null)
+                {
+                    @foreach (var item in imagesAds)
+                    {
+                        <img src="@item" style="width: 100%;height: 600px;object-fit: cover;">
+                    }
+                }
+            </div>
+        </div>
+        <div class="col-lg-6 col-12">
+            @{
+                Html.RenderPartial("SearchPost", search);
+            }
+            <div class="card text-dark bg-light my-3">
+                <div class="card-body">
+                    <div class="card-title mb-4">
+                        <h5>
+                            Danh sách bất động sản
+                        </h5>
+                    </div>
+                    @if (posts == null || posts.Count == 0)
+                    {
+                        <div class="text-center p-5">
+                            <h4>Không có dữ liệu</h4>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (ViewCardPost post in posts)
+                        {
+                            <div class="row mb-3">
+                                <div class="col-lg-3 col-4 pl-1">
+                                    <a href="~/Posts/Details/@post.PostId">
+                                        <img src="@post.Image" style="width: 100%;height: 116px;object-fit: cover;" />
+                                    </a>
+                                </div>
+                                <div class="col-lg-9 col-8 px-0">
+                                    <a href="~/Posts/Details/@post.PostId" class="link">
+                                        <h6 class="mb-0 ellipsis">@post.Title</h6>
+                                        <div>@post.Price<span style="margin: 0 10px;font-weight: 900;">·</span>@post.Area m²</div>
+                                        <div>@post.Address</div>
+                                        <div><small>@string.Format("{0:dd/MM/yyyy}", post.UploadTime)</small></div>
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                        <nav aria-label="Page navigation mt-3">
+                            <ul class="pagination justify-content-center mt-4">
+                                <li class="page-item">
+                                    <a class="page-link" href="~/News?page=@(page - 1)" aria-disabled="@(page > 1)">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+                                @for (int i = 1; i <= totalPage; i++)
+                                {
+                                    <li class="page-item"><a class="page-link" href="~/News?page=@i">@i</a></li>
+                                }
+                                <li class="page-item">
+                                    <a class="page-link" href="~/News?page=@(page + 1)" aria-disabled="@(page < totalPage)">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-12">
+            <div class="card bg-light mb-3">
+                <div class="card-body" style="min-height: 168px">
+                    <div class="card-title mb-4">
+                        <h5>Tin tức</h5>
+                    </div>
+                    @if (lstNews.Count == 0)
+                    {
+                        <div class="text-center p-5">
+                            <h6>Không có dữ liệu</h6>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (ViewCardNews news in lstNews)
+                        {
+                            <div class="row mb-3">
+                                <div class="col-4 pl-1">
+                                    <a href="~/News/Details/@news.NewsId">
+                                        <img src="@news.Thumbnail" style="width: 100%;height: 64px;object-fit: cover;" />
+                                    </a>
+                                </div>
+                                <div class="col-8 px-0">
+                                    <a href="~/News/Details/@news.NewsId" class="link">
+                                        <h6 class="mb-0">@news.Title</h6>
+                                        <small>@news.UploadTime.ToString("0:dd/MM/yyyy")</small>
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
